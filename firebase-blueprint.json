@@ -1,0 +1,291 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated platform user profile with role-based access control.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "role": { "type": "string", "enum": ["public", "volunteer", "ngo", "admin"] },
+        "organizationName": { "type": "string", "maxLength": 140 },
+        "skills": { "type": "array" },
+        "availability": { "type": "string", "enum": ["Available", "On Mission", "Unavailable"] },
+        "currentLat": { "type": "number" },
+        "currentLng": { "type": "number" },
+        "isDemo": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "phone", "role", "isDemo", "createdBy", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Authorized administrator registry document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "DisasterReport": {
+      "title": "DisasterReport",
+      "description": "Emergency disaster report submitted by citizens, volunteers, or coordinators.",
+      "type": "object",
+      "properties": {
+        "reportCode": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "disasterType": { "type": "string", "enum": ["Flood", "Cyclone", "Earthquake", "Landslide", "Fire", "Other"] },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "affectedLocation": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "villageTown": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "affectedPeople": { "type": "integer" },
+        "severity": { "type": "string", "enum": ["Critical", "High", "Medium", "Low"] },
+        "requiredCategory": { "type": "string", "enum": ["Food packets", "Drinking water", "Medicines", "Clothes", "Blankets", "Medical kits", "Rescue equipment", "Shelter materials"] },
+        "requiredQuantity": { "type": "integer" },
+        "allocatedQuantity": { "type": "integer" },
+        "deliveredQuantity": { "type": "integer" },
+        "photoUrl": { "type": "string", "maxLength": 1024 },
+        "status": { "type": "string", "enum": ["Pending", "Under Review", "Verified", "Rejected", "Resolved"] },
+        "isDuplicateOf": { "type": "string", "maxLength": 128 },
+        "clientReportId": { "type": "string", "maxLength": 128 },
+        "isDemo": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportCode", "title", "disasterType", "description", "affectedLocation", "state", "district", "villageTown", "latitude", "longitude", "affectedPeople", "severity", "requiredCategory", "requiredQuantity", "allocatedQuantity", "deliveredQuantity", "status", "isDemo", "createdBy", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "ReportPrivateContact": {
+      "title": "ReportPrivateContact",
+      "description": "PII-isolated contact information for a disaster report.",
+      "type": "object",
+      "properties": {
+        "contactInfo": { "type": "string", "minLength": 5, "maxLength": 140 },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contactInfo", "reporterUid", "createdAt"]
+    },
+    "ReportVerification": {
+      "title": "ReportVerification",
+      "description": "AI-assisted verification and human administrator decision history.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "duplicateReportId": { "type": "string", "maxLength": 128 },
+        "similarityScore": { "type": "number" },
+        "locationComparison": { "type": "string", "maxLength": 600 },
+        "conflictSummary": { "type": "string", "maxLength": 1000 },
+        "missingInfoFlags": { "type": "array" },
+        "suggestedAction": { "type": "string", "enum": ["Verify", "Mark Duplicate", "Request More Info", "Reject"] },
+        "aiReasoning": { "type": "string", "maxLength": 2000 },
+        "decision": { "type": "string", "enum": ["Verified", "Rejected", "Under Review", "Duplicate Linked"] },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "reviewedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "similarityScore", "locationComparison", "conflictSummary", "missingInfoFlags", "suggestedAction", "aiReasoning", "decision", "adminNotes", "reviewedBy", "isDemo", "createdAt"]
+    },
+    "Resource": {
+      "title": "Resource",
+      "description": "Relief supply inventory item registered by an NGO or administrator.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Food packets", "Drinking water", "Medicines", "Clothes", "Blankets", "Medical kits", "Rescue equipment", "Shelter materials"] },
+        "availableQuantity": { "type": "integer" },
+        "totalQuantity": { "type": "integer" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "donorOrg": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "storageLocation": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "storageLat": { "type": "number" },
+        "storageLng": { "type": "number" },
+        "expiryDate": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 600 },
+        "isDemo": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "availableQuantity", "totalQuantity", "unit", "donorOrg", "ownerUid", "storageLocation", "storageLat", "storageLng", "description", "isDemo", "createdBy", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "ResourceAllocation": {
+      "title": "ResourceAllocation",
+      "description": "Approved or proposed allocation linking verified need to stock inventory.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reportTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "villageTown": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "resourceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "resourceName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "donorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "donorOrg": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "requiredQuantity": { "type": "integer" },
+        "suggestedQuantity": { "type": "integer" },
+        "allocatedQuantity": { "type": "integer" },
+        "remainingShortage": { "type": "integer" },
+        "priorityReason": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["Pending Approval", "Approved", "Rejected", "Dispatched", "Completed"] },
+        "approvedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "isDemo": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "reportTitle", "villageTown", "resourceId", "resourceName", "category", "donorUid", "donorOrg", "requiredQuantity", "suggestedQuantity", "allocatedQuantity", "remainingShortage", "priorityReason", "status", "approvedBy", "isDemo", "createdBy", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "VolunteerTask": {
+      "title": "VolunteerTask",
+      "description": "Field dispatch or relief coordination task for volunteers.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "reportId": { "type": "string", "maxLength": 128 },
+        "allocationId": { "type": "string", "maxLength": 128 },
+        "deliveryId": { "type": "string", "maxLength": 128 },
+        "locationName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "requiredSkills": { "type": "array" },
+        "priority": { "type": "string", "enum": ["Critical", "High", "Medium", "Low"] },
+        "assignedTo": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assignedToName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["Available", "Assigned", "Accepted", "In Progress", "Completed", "Cancelled"] },
+        "progressNotes": { "type": "string", "maxLength": 600 },
+        "isDemo": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "locationName", "latitude", "longitude", "requiredSkills", "priority", "assignedTo", "assignedToName", "status", "progressNotes", "isDemo", "createdBy", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "Delivery": {
+      "title": "Delivery",
+      "description": "Relief shipment dispatch and field delivery confirmation record.",
+      "type": "object",
+      "properties": {
+        "allocationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "resourceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "resourceCategory": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "resourceName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "quantityDispatched": { "type": "integer" },
+        "quantityDelivered": { "type": "integer" },
+        "destination": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "assignedVolunteerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assignedVolunteerName": { "type": "string", "maxLength": 100 },
+        "dispatchDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Pending", "Assigned", "In Transit", "Delivered", "Completed"] },
+        "confirmationNote": { "type": "string", "maxLength": 500 },
+        "isDemo": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["allocationId", "reportId", "resourceId", "resourceCategory", "resourceName", "quantityDispatched", "quantityDelivered", "destination", "latitude", "longitude", "assignedVolunteerId", "assignedVolunteerName", "dispatchDate", "status", "confirmationNote", "isDemo", "createdBy", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app alert for reports, verifications, tasks, allocations, and deliveries.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "type": { "type": "string", "enum": ["report", "verification", "task", "allocation", "delivery", "critical"] },
+        "linkPath": { "type": "string", "maxLength": 160 },
+        "read": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "title", "message", "type", "linkPath", "read", "isDemo", "createdBy", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable security and operational audit log entry.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "entityType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorRole": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "entityType", "entityId", "details", "actorUid", "actorRole", "isDemo", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles containing PII; strictly restricted to profile owner or admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Authorized administrator registry managed exclusively by existing admins."
+    },
+    "/disasterReports/{reportId}": {
+      "schema": { "$ref": "#/entities/DisasterReport" },
+      "description": "Emergency disaster reports and resource requests."
+    },
+    "/disasterReports/{reportId}/private/{contactDoc}": {
+      "schema": { "$ref": "#/entities/ReportPrivateContact" },
+      "description": "PII-isolated reporter contact information accessible only to report owner and admins."
+    },
+    "/reportVerifications/{verificationId}": {
+      "schema": { "$ref": "#/entities/ReportVerification" },
+      "description": "AI-assisted duplicate/conflict analyses and human verification decisions."
+    },
+    "/resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/Resource" },
+      "description": "Relief supply inventory managed by NGOs and administrators."
+    },
+    "/resourceAllocations/{allocationId}": {
+      "schema": { "$ref": "#/entities/ResourceAllocation" },
+      "description": "Resource allocations matching inventory to verified disaster needs."
+    },
+    "/volunteerTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/VolunteerTask" },
+      "description": "Volunteer dispatch and field mission tasks."
+    },
+    "/deliveries/{deliveryId}": {
+      "schema": { "$ref": "#/entities/Delivery" },
+      "description": "Relief delivery dispatches and completion confirmations."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-scoped in-app notifications."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable operational and administrative audit trail."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ReliefGrid — Disaster Relief Resource Coordination & Need Mapping",
+  "description": "Centralized disaster relief coordination, AI-assisted verification, GIS need mapping, resource allocation, volunteer dispatch, and offline emergency reporting.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
